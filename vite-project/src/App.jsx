@@ -11,6 +11,7 @@ const produtosIniciais = [
     description: 'Som nítido e confortável para acompanhar sua rotina.',
     category: 'Áudio',
     price: 189.9,
+    image: '/images/fone-bluetooth.png',
   },
   {
     id: 'teclado-mecanico',
@@ -18,6 +19,7 @@ const produtosIniciais = [
     description: 'Teclas responsivas para trabalhar e jogar.',
     category: 'Periféricos',
     price: 329.9,
+    image: '/images/teclado-mecanico.png',
   },
   {
     id: 'mouse-sem-fio',
@@ -25,6 +27,7 @@ const produtosIniciais = [
     description: 'Precisão e liberdade com conexão sem fio.',
     category: 'Periféricos',
     price: 119.9,
+    image: '/images/mouse-sem-fio.png',
   },
   {
     id: 'monitor-full-hd',
@@ -32,6 +35,95 @@ const produtosIniciais = [
     description: 'Imagem nítida para estudos, trabalho e entretenimento.',
     category: 'Monitores',
     price: 899.9,
+    image: '/images/monitor-full-hd.png',
+  },
+  {
+    id: 'smartphone-128gb',
+    name: 'Smartphone 128 GB',
+    description: 'Desempenho ágil e tela ampla para o dia a dia.',
+    category: 'Smartphones',
+    price: 1499.9,
+    image: '/images/smartphone-128gb.png',
+  },
+  {
+    id: 'smartwatch',
+    name: 'Smartwatch',
+    description: 'Acompanhe atividades, notificações e sua saúde.',
+    category: 'Wearables',
+    price: 699.9,
+    image: '/images/smartwatch.png',
+  },
+  {
+    id: 'notebook-ultrafino',
+    name: 'Notebook Ultrafino',
+    description: 'Portabilidade e produtividade para estudar ou trabalhar.',
+    category: 'Notebooks',
+    price: 3499.9,
+    image: '/images/notebook-ultrafino.png',
+  },
+  {
+    id: 'camera-web-1080p',
+    name: 'Câmera Web Full HD',
+    description: 'Chamadas e gravações com imagem clara em 1080p.',
+    category: 'Acessórios',
+    price: 279.9,
+    image: '/images/camera-web-1080p.png',
+  },
+  {
+    id: 'impressora-multifuncional',
+    name: 'Impressora Multifuncional',
+    description: 'Imprima, copie e escaneie com praticidade.',
+    category: 'Impressoras',
+    price: 749.9,
+    image: '/images/impressora-multifuncional.png',
+  },
+  {
+    id: 'caixa-de-som',
+    name: 'Caixa de Som Bluetooth',
+    description: 'Som potente e portátil para todos os ambientes.',
+    category: 'Áudio',
+    price: 249.9,
+    image: '/images/caixa-de-som.png',
+  },
+  {
+    id: 'power-bank',
+    name: 'Power Bank 10000 mAh',
+    description: 'Bateria extra para manter seus dispositivos ligados.',
+    category: 'Energia',
+    price: 159.9,
+    image: '/images/power-bank.png',
+  },
+  {
+    id: 'ssd-1tb',
+    name: 'SSD 1 TB',
+    description: 'Mais velocidade e espaço para seus arquivos.',
+    category: 'Armazenamento',
+    price: 499.9,
+    image: '/images/ssd-1tb.png',
+  },
+  {
+    id: 'roteador-wifi',
+    name: 'Roteador Wi-Fi Dual Band',
+    description: 'Conexão estável e cobertura ampla para sua casa.',
+    category: 'Rede',
+    price: 389.9,
+    image: '/images/roteador-wifi.png',
+  },
+  {
+    id: 'hub-usb-c',
+    name: 'Hub USB-C',
+    description: 'Expanda as conexões do seu notebook em um único dispositivo.',
+    category: 'Acessórios',
+    price: 219.9,
+    image: '/images/hub-usb-c.png',
+  },
+  {
+    id: 'controle-gamer',
+    name: 'Controle Gamer',
+    description: 'Conforto e precisão para suas partidas favoritas.',
+    category: 'Games',
+    price: 359.9,
+    image: '/images/controle-gamer.png',
   },
 ]
 
@@ -84,6 +176,7 @@ function normalizarProduto(item, indice) {
     description: String(item.description ?? item.descricao ?? ''),
     category: String(item.category ?? item.categoria ?? 'Eletrônicos'),
     price: preco,
+    image: String(item.image ?? item.imagem ?? ''),
   }
 }
 
@@ -93,7 +186,10 @@ function App() {
     carrinho: lerArmazenamento(CART_KEY, []),
   }))
   const [produtos, setProdutos] = useState(() => {
-    return dadosIniciais.produtos.value
+    return dadosIniciais.produtos.value.map(produto => {
+      const inicial = produtosIniciais.find(item => item.id === produto.id)
+      return inicial ? { ...produto, image: produto.image || inicial.image } : produto
+    })
   })
   const [carrinho, setCarrinho] = useState(() => {
     return dadosIniciais.carrinho.value
@@ -301,7 +397,15 @@ function App() {
             {produtosFiltrados.map((produto, indice) => (
               <li className="product-card" key={produto.id}>
                 <div className={`product-art product-art-${indice % 4}`} aria-hidden="true">
-                  <span>{produto.category.slice(0, 1).toUpperCase()}</span>
+                  {produto.image ? (
+                    <img
+                      className="product-image"
+                      src={produto.image}
+                      alt={produto.name}
+                    />
+                  ) : (
+                    <span>{produto.category.slice(0, 1).toUpperCase()}</span>
+                  )}
                 </div>
                 <div className="product-info">
                   <p className="product-category">{produto.category}</p>
