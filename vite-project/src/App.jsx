@@ -195,6 +195,7 @@ function App() {
     return dadosIniciais.carrinho.value
   })
   const [busca, setBusca] = useState('')
+  const [produtoSelecionado, setProdutoSelecionado] = useState(null)
   const [urlApi, setUrlApi] = useState(import.meta.env.VITE_API_URL ?? '')
   const [carregandoApi, setCarregandoApi] = useState(false)
   const [erroApi, setErroApi] = useState('')
@@ -230,6 +231,7 @@ function App() {
     const texto = `${produto.name} ${produto.description} ${produto.category}`.toLocaleLowerCase('pt-BR')
     return texto.includes(busca.trim().toLocaleLowerCase('pt-BR'))
   })
+  const produtoDetalhe = produtos.find(produto => produto.id === produtoSelecionado)
 
   const quantidadeNoCarrinho = carrinho.reduce((total, item) => total + item.quantity, 0)
   const totalCarrinho = carrinho.reduce((total, item) => {
@@ -361,70 +363,131 @@ function App() {
         </a>
       </header>
 
-      <section className="hero" id="inicio">
-        <div>
-          <p className="eyebrow">Tecnologia para o seu dia a dia</p>
-          <h1>Encontre seu próximo favorito.</h1>
-          <p>Explore produtos selecionados para trabalhar, estudar e se divertir.</p>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <span>⌁</span>
-        </div>
-      </section>
-
-      <section className="catalog-section" aria-labelledby="catalog-title">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Nossa seleção</p>
-            <h2 id="catalog-title">Catálogo de produtos</h2>
+      {produtoDetalhe ? (
+        <section className="product-detail" aria-labelledby="product-detail-title">
+          <nav className="breadcrumbs" aria-label="Navegação estrutural">
+            <button onClick={() => setProdutoSelecionado(null)} type="button">Início</button>
+            <span aria-hidden="true">/</span>
+            <button onClick={() => setProdutoSelecionado(null)} type="button">Produtos</button>
+            <span aria-hidden="true">/</span>
+            <span>{produtoDetalhe.category}</span>
+          </nav>
+          <div className="product-detail-layout">
+            <div className="product-detail-image">
+              {produtoDetalhe.image ? (
+                <img src={produtoDetalhe.image} alt={produtoDetalhe.name} />
+              ) : (
+                <span aria-hidden="true">{produtoDetalhe.category.slice(0, 1).toUpperCase()}</span>
+              )}
+            </div>
+            <div className="product-detail-info">
+              <p className="product-category">{produtoDetalhe.category}</p>
+              <h1 id="product-detail-title">{produtoDetalhe.name}</h1>
+              <p className="product-detail-description">
+                {produtoDetalhe.description || 'Qualidade e praticidade para sua rotina.'}
+              </p>
+              <div className="product-about">
+                <h2>Sobre o produto</h2>
+                <p>{produtoDetalhe.description || 'Uma escolha prática para acompanhar você no dia a dia.'}</p>
+                <p><strong>Categoria:</strong> {produtoDetalhe.category}</p>
+              </div>
+            </div>
+            <aside className="product-purchase" aria-label="Comprar produto">
+              <p className="eyebrow">Preço especial</p>
+              <p className="product-detail-price">{formatarPreco(produtoDetalhe.price)}</p>
+              <p className="purchase-note">Produto selecionado para você.</p>
+              <button
+                className="purchase-button"
+                onClick={() => adicionarAoCarrinho(produtoDetalhe)}
+                type="button"
+              >
+                Adicionar ao carrinho
+              </button>
+              <button
+                className="back-to-catalog"
+                onClick={() => setProdutoSelecionado(null)}
+                type="button"
+              >
+                Continuar comprando
+              </button>
+            </aside>
           </div>
-          <label className="search-box">
-            <span className="visually-hidden">Buscar produtos</span>
-            <span aria-hidden="true">⌕</span>
-            <input
-              onChange={event => setBusca(event.target.value)}
-              placeholder="Buscar produtos"
-              type="search"
-              value={busca}
-            />
-          </label>
-        </div>
+        </section>
+      ) : (
+        <>
+          <section className="hero" id="inicio">
+            <div>
+              <p className="eyebrow">Tecnologia para o seu dia a dia</p>
+              <h1>Encontre seu próximo favorito.</h1>
+              <p>Explore produtos selecionados para trabalhar, estudar e se divertir.</p>
+            </div>
+            <div className="hero-art" aria-hidden="true">
+              <span>⌁</span>
+            </div>
+          </section>
 
-        {produtosFiltrados.length === 0 ? (
-          <p className="empty-state">Nenhum produto encontrado para essa busca.</p>
-        ) : (
-          <ul className="product-grid">
-            {produtosFiltrados.map((produto, indice) => (
-              <li className="product-card" key={produto.id}>
-                <div className={`product-art product-art-${indice % 4}`} aria-hidden="true">
-                  {produto.image ? (
-                    <img
-                      className="product-image"
-                      src={produto.image}
-                      alt={produto.name}
-                    />
-                  ) : (
-                    <span>{produto.category.slice(0, 1).toUpperCase()}</span>
-                  )}
-                </div>
-                <div className="product-info">
-                  <p className="product-category">{produto.category}</p>
-                  <h3>{produto.name}</h3>
-                  <p className="product-description">
-                    {produto.description || 'Qualidade e praticidade para sua rotina.'}
-                  </p>
-                  <div className="product-buy">
-                    <strong>{formatarPreco(produto.price)}</strong>
-                    <button onClick={() => adicionarAoCarrinho(produto)} type="button">
-                      Adicionar
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          <section className="catalog-section" aria-labelledby="catalog-title">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">Nossa seleção</p>
+                <h2 id="catalog-title">Catálogo de produtos</h2>
+              </div>
+              <label className="search-box">
+                <span className="visually-hidden">Buscar produtos</span>
+                <span aria-hidden="true">⌕</span>
+                <input
+                  onChange={event => setBusca(event.target.value)}
+                  placeholder="Buscar produtos"
+                  type="search"
+                  value={busca}
+                />
+              </label>
+            </div>
+
+            {produtosFiltrados.length === 0 ? (
+              <p className="empty-state">Nenhum produto encontrado para essa busca.</p>
+            ) : (
+              <ul className="product-grid">
+                {produtosFiltrados.map((produto, indice) => (
+                  <li className="product-card" key={produto.id}>
+                    <div className={`product-art product-art-${indice % 4}`}>
+                      {produto.image ? (
+                        <img
+                          className="product-image"
+                          src={produto.image}
+                          alt={produto.name}
+                        />
+                      ) : (
+                        <span>{produto.category.slice(0, 1).toUpperCase()}</span>
+                      )}
+                    </div>
+                    <div className="product-info">
+                      <p className="product-category">{produto.category}</p>
+                      <h3>{produto.name}</h3>
+                      <p className="product-description">
+                        {produto.description || 'Qualidade e praticidade para sua rotina.'}
+                      </p>
+                      <div className="product-buy">
+                        <strong>{formatarPreco(produto.price)}</strong>
+                        <button
+                          className="details-button"
+                          onClick={() => setProdutoSelecionado(produto.id)}
+                          type="button"
+                        >
+                          Ver produto
+                        </button>
+                        <button onClick={() => adicionarAoCarrinho(produto)} type="button">
+                          Adicionar
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
 
       <section className="cart-section" id="carrinho" aria-labelledby="cart-title">
         <div className="section-heading">
