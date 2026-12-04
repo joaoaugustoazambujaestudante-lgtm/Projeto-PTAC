@@ -1,131 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
+import { initialProducts } from './catalog.js'
 
-const STORAGE_KEY = 'ptac-store-products'
 const CART_KEY = 'ptac-store-cart'
-
-const produtosIniciais = [
-  {
-    id: 'fone-bluetooth',
-    name: 'Fone Bluetooth',
-    description: 'Som nítido e confortável para acompanhar sua rotina.',
-    category: 'Áudio',
-    price: 189.9,
-    image: '/images/fone-bluetooth.png',
-  },
-  {
-    id: 'teclado-mecanico',
-    name: 'Teclado Mecânico',
-    description: 'Teclas responsivas para trabalhar e jogar.',
-    category: 'Periféricos',
-    price: 329.9,
-    image: '/images/teclado-mecanico.png',
-  },
-  {
-    id: 'mouse-sem-fio',
-    name: 'Mouse sem fio',
-    description: 'Precisão e liberdade com conexão sem fio.',
-    category: 'Periféricos',
-    price: 119.9,
-    image: '/images/mouse-sem-fio.png',
-  },
-  {
-    id: 'monitor-full-hd',
-    name: 'Monitor Full HD',
-    description: 'Imagem nítida para estudos, trabalho e entretenimento.',
-    category: 'Monitores',
-    price: 899.9,
-    image: '/images/monitor-full-hd.png',
-  },
-  {
-    id: 'smartphone-128gb',
-    name: 'Smartphone 128 GB',
-    description: 'Desempenho ágil e tela ampla para o dia a dia.',
-    category: 'Smartphones',
-    price: 1499.9,
-    image: '/images/smartphone-128gb.png',
-  },
-  {
-    id: 'smartwatch',
-    name: 'Smartwatch',
-    description: 'Acompanhe atividades, notificações e sua saúde.',
-    category: 'Wearables',
-    price: 699.9,
-    image: '/images/smartwatch.png',
-  },
-  {
-    id: 'notebook-ultrafino',
-    name: 'Notebook Ultrafino',
-    description: 'Portabilidade e produtividade para estudar ou trabalhar.',
-    category: 'Notebooks',
-    price: 3499.9,
-    image: '/images/notebook-ultrafino.png',
-  },
-  {
-    id: 'camera-web-1080p',
-    name: 'Câmera Web Full HD',
-    description: 'Chamadas e gravações com imagem clara em 1080p.',
-    category: 'Acessórios',
-    price: 279.9,
-    image: '/images/camera-web-1080p.png',
-  },
-  {
-    id: 'impressora-multifuncional',
-    name: 'Impressora Multifuncional',
-    description: 'Imprima, copie e escaneie com praticidade.',
-    category: 'Impressoras',
-    price: 749.9,
-    image: '/images/impressora-multifuncional.png',
-  },
-  {
-    id: 'caixa-de-som',
-    name: 'Caixa de Som Bluetooth',
-    description: 'Som potente e portátil para todos os ambientes.',
-    category: 'Áudio',
-    price: 249.9,
-    image: '/images/caixa-de-som.png',
-  },
-  {
-    id: 'power-bank',
-    name: 'Power Bank 10000 mAh',
-    description: 'Bateria extra para manter seus dispositivos ligados.',
-    category: 'Energia',
-    price: 159.9,
-    image: '/images/power-bank.png',
-  },
-  {
-    id: 'ssd-1tb',
-    name: 'SSD 1 TB',
-    description: 'Mais velocidade e espaço para seus arquivos.',
-    category: 'Armazenamento',
-    price: 499.9,
-    image: '/images/ssd-1tb.png',
-  },
-  {
-    id: 'roteador-wifi',
-    name: 'Roteador Wi-Fi Dual Band',
-    description: 'Conexão estável e cobertura ampla para sua casa.',
-    category: 'Rede',
-    price: 389.9,
-    image: '/images/roteador-wifi.png',
-  },
-  {
-    id: 'hub-usb-c',
-    name: 'Hub USB-C',
-    description: 'Expanda as conexões do seu notebook em um único dispositivo.',
-    category: 'Acessórios',
-    price: 219.9,
-    image: '/images/hub-usb-c.png',
-  },
-  {
-    id: 'controle-gamer',
-    name: 'Controle Gamer',
-    description: 'Conforto e precisão para suas partidas favoritas.',
-    category: 'Games',
-    price: 359.9,
-    image: '/images/controle-gamer.png',
-  },
-]
+const CART_ID_KEY = 'ptac-store-cart-id'
+const CART_SYNC_KEY = 'ptac-store-cart-synced'
+const CATALOGO_ANTIGO_KEY = 'ptac-store-products'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1/products'
 
 const formularioVazio = {
   name: '',
@@ -134,20 +15,25 @@ const formularioVazio = {
   price: '',
 }
 
-function lerArmazenamento(chave, valorInicial) {
+function lerCarrinho() {
   try {
-    const salvo = localStorage.getItem(chave)
-    if (salvo === null) return { value: valorInicial, error: '' }
-
-    const valor = JSON.parse(salvo)
-    return Array.isArray(valor)
-      ? { value: valor, error: '' }
-      : { value: valorInicial, error: 'Os dados locais estavam em um formato inesperado.' }
+    const salvo = JSON.parse(localStorage.getItem(CART_KEY) || '[]')
+    return Array.isArray(salvo) ? salvo : []
   } catch {
-    return {
-      value: valorInicial,
-      error: 'Não foi possível ler os dados salvos neste navegador.',
+    return []
+  }
+}
+
+function obterIdCarrinho() {
+  try {
+    let cartId = localStorage.getItem(CART_ID_KEY)
+    if (!cartId) {
+      cartId = crypto.randomUUID()
+      localStorage.setItem(CART_ID_KEY, cartId)
     }
+    return cartId
+  } catch {
+    return crypto.randomUUID()
   }
 }
 
@@ -158,7 +44,7 @@ function formatarPreco(valor) {
   }).format(valor)
 }
 
-function normalizarProduto(item, indice) {
+function normalizarProduto(item) {
   if (item === null || typeof item !== 'object' || Array.isArray(item)) {
     return null
   }
@@ -171,7 +57,7 @@ function normalizarProduto(item, indice) {
   }
 
   return {
-    id: String(item.id ?? item._id ?? `api-${indice}-${nome}`),
+    id: String(item.id ?? item._id),
     name: nome.trim(),
     description: String(item.description ?? item.descricao ?? ''),
     category: String(item.category ?? item.categoria ?? 'Eletrônicos'),
@@ -180,52 +66,151 @@ function normalizarProduto(item, indice) {
   }
 }
 
-function App() {
-  const [dadosIniciais] = useState(() => ({
-    produtos: lerArmazenamento(STORAGE_KEY, produtosIniciais),
-    carrinho: lerArmazenamento(CART_KEY, []),
-  }))
-  const [produtos, setProdutos] = useState(() => {
-    return dadosIniciais.produtos.value.map(produto => {
-      const inicial = produtosIniciais.find(item => item.id === produto.id)
-      return inicial ? { ...produto, image: produto.image || inicial.image } : produto
+async function buscarCatalogo() {
+  const resposta = await fetch(`${API_URL}?limit=100`)
+  if (!resposta.ok) throw new Error(`A API respondeu com status ${resposta.status}.`)
+  const respostaJson = await resposta.json()
+  const dados = Array.isArray(respostaJson) ? respostaJson : respostaJson?.data
+  if (!Array.isArray(dados)) throw new Error('A resposta da API não contém uma lista de produtos.')
+  return dados.map(normalizarProduto).filter(Boolean)
+}
+
+async function enviarRequisicao(url, opcoes) {
+  const resposta = await fetch(url, opcoes)
+  if (resposta.status === 204) return null
+  const dados = await resposta.json()
+  if (!resposta.ok) {
+    throw new Error(dados.detalhe || dados.message || `A API respondeu com status ${resposta.status}.`)
+  }
+  return dados
+}
+
+async function sincronizarCatalogoInicial() {
+  let antigos = []
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CATALOGO_ANTIGO_KEY) || '[]')
+    if (Array.isArray(salvo)) antigos = salvo
+  } catch {
+    antigos = []
+  }
+
+  const produtos = new Map()
+  for (const item of [...initialProducts, ...antigos]) {
+    const produto = normalizarProduto(item)
+    if (!produto || produto.price <= 0) continue
+    const key = produto.name.toLocaleLowerCase('pt-BR')
+    if (!produtos.has(key)) {
+      produtos.set(key, {
+        name: produto.name,
+        category: produto.category.trim().length >= 2 ? produto.category : 'Eletrônicos',
+        price: produto.price,
+        stock: 0,
+        description: produto.description,
+        image: produto.image,
+      })
+    }
+  }
+
+  return enviarRequisicao(`${API_URL}/bootstrap`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ products: [...produtos.values()] }),
+  })
+}
+
+async function carregarCarrinhoSalvo(cartId, catalogo) {
+  const local = lerCarrinho()
+  const resposta = await fetch(`${API_URL.replace('/products', '/cart')}/${cartId}`)
+  if (!resposta.ok) throw new Error(`Não foi possível carregar o carrinho (${resposta.status}).`)
+  const { items } = await resposta.json()
+  const sincronizado = localStorage.getItem(CART_SYNC_KEY) === 'true'
+  let carrinho = items
+
+  if (!sincronizado && items.length === 0 && local.length > 0) {
+    let catalogoAntigo = []
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CATALOGO_ANTIGO_KEY) || '[]')
+      if (Array.isArray(salvo)) catalogoAntigo = salvo
+    } catch {
+      catalogoAntigo = []
+    }
+    carrinho = local.flatMap(item => {
+      const produtoAntigo = catalogoAntigo.find(produto => String(produto.id) === String(item.id))
+      const nomeAntigo = String(produtoAntigo?.name ?? produtoAntigo?.nome ?? '')
+      const produtoAtual = catalogo.find(produto => (
+        produto.name.toLocaleLowerCase('pt-BR') === nomeAntigo.toLocaleLowerCase('pt-BR')
+      ))
+      return produtoAtual ? [{ ...item, id: produtoAtual.id }] : []
     })
-  })
-  const [carrinho, setCarrinho] = useState(() => {
-    return dadosIniciais.carrinho.value
-  })
+  }
+
+  if (carrinho !== items) {
+    await enviarRequisicao(`${API_URL.replace('/products', '/cart')}/${cartId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: carrinho }),
+    })
+  }
+
+  localStorage.setItem(CART_KEY, JSON.stringify(carrinho))
+  localStorage.setItem(CART_SYNC_KEY, 'true')
+  return carrinho
+}
+
+function App() {
+  const [produtos, setProdutos] = useState([])
+  const [carrinho, setCarrinho] = useState(lerCarrinho)
+  const [cartId] = useState(obterIdCarrinho)
   const [busca, setBusca] = useState('')
   const [produtoSelecionado, setProdutoSelecionado] = useState(null)
-  const [urlApi, setUrlApi] = useState(import.meta.env.VITE_API_URL ?? '')
-  const [carregandoApi, setCarregandoApi] = useState(false)
+  const [carregandoApi, setCarregandoApi] = useState(true)
   const [erroApi, setErroApi] = useState('')
-  const [aviso, setAviso] = useState(() => (
-    [dadosIniciais.produtos.error, dadosIniciais.carrinho.error]
-      .filter(Boolean)
-      .join(' ')
-  ))
+  const [aviso, setAviso] = useState('')
   const [produtoEmEdicao, setProdutoEmEdicao] = useState(null)
   const [formulario, setFormulario] = useState(formularioVazio)
 
-  function salvarCatalogo(novosProdutos, mensagem) {
-    setProdutos(novosProdutos)
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(novosProdutos))
-      setAviso(mensagem)
-    } catch {
-      setAviso('Não foi possível salvar o catálogo neste navegador.')
-    }
-  }
-
-  function salvarCarrinho(novoCarrinho, mensagem) {
+  async function salvarCarrinho(novoCarrinho, mensagem) {
     setCarrinho(novoCarrinho)
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(novoCarrinho))
-      setAviso(mensagem)
     } catch {
-      setAviso('Não foi possível salvar o carrinho neste navegador.')
+      setAviso('Não foi possível manter uma cópia local do carrinho.')
+    }
+    try {
+      await enviarRequisicao(`${API_URL.replace('/products', '/cart')}/${cartId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: novoCarrinho }),
+      })
+      localStorage.setItem(CART_SYNC_KEY, 'true')
+      setAviso(mensagem)
+    } catch (error) {
+      setErroApi(`Carrinho salvo apenas neste navegador: ${error.message}`)
     }
   }
+
+  useEffect(() => {
+    let ativo = true
+    sincronizarCatalogoInicial()
+      .then(async resposta => {
+        if (!ativo) return
+        const catalogo = (resposta.data || []).map(normalizarProduto).filter(Boolean)
+        setProdutos(catalogo)
+        setErroApi('')
+        const items = await carregarCarrinhoSalvo(cartId, catalogo)
+        if (ativo) setCarrinho(items)
+      })
+      .catch(error => {
+        if (ativo) setErroApi(error instanceof TypeError
+          ? 'Não foi possível acessar o PTAS. Confira se a API está em execução e se o CORS permite o PTAC.'
+          : error.message)
+      })
+      .finally(() => {
+        if (ativo) setCarregandoApi(false)
+      })
+
+    return () => { ativo = false }
+  }, [cartId])
 
   const produtosFiltrados = produtos.filter(produto => {
     const texto = `${produto.name} ${produto.description} ${produto.category}`.toLocaleLowerCase('pt-BR')
@@ -274,12 +259,12 @@ function App() {
     setFormulario(formularioVazio)
   }
 
-  function salvarProduto(event) {
+  async function salvarProduto(event) {
     event.preventDefault()
     const preco = Number(formulario.price)
 
-    if (!formulario.name.trim() || !Number.isFinite(preco) || preco < 0) {
-      setAviso('Informe um nome e um preço válido para o produto.')
+    if (!formulario.name.trim() || !Number.isFinite(preco) || preco <= 0) {
+      setAviso('Informe um nome e um preço maior que zero.')
       return
     }
 
@@ -290,61 +275,57 @@ function App() {
       price: preco,
     }
 
-    if (produtoEmEdicao !== null) {
-      const atualizados = produtos.map(produto => (
-        produto.id === produtoEmEdicao ? { ...produto, ...dadosProduto } : produto
-      ))
-      salvarCatalogo(atualizados, 'Produto atualizado.')
-    } else {
-      salvarCatalogo([
-        ...produtos,
-        { id: `produto-${Date.now()}`, ...dadosProduto },
-      ], 'Produto cadastrado.')
+    try {
+      setErroApi('')
+      if (produtoEmEdicao !== null) {
+        await enviarRequisicao(`${API_URL}/${produtoEmEdicao}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dadosProduto),
+        })
+        setAviso('Produto atualizado no banco de dados.')
+      } else {
+        await enviarRequisicao(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...dadosProduto, stock: 0 }),
+        })
+        setAviso('Produto cadastrado no banco de dados.')
+      }
+      await carregarCatalogoApi()
+      cancelarEdicao()
+    } catch (error) {
+      setErroApi(error.message)
     }
-
-    cancelarEdicao()
   }
 
-  function excluirProduto(id) {
+  async function excluirProduto(id) {
     const produto = produtos.find(item => item.id === id)
-    salvarCatalogo(
-      produtos.filter(item => item.id !== id),
-      `${produto?.name ?? 'Produto'} excluído do catálogo.`,
-    )
-    const novoCarrinho = carrinho.filter(item => item.id !== id)
-    if (novoCarrinho.length !== carrinho.length) {
-      salvarCarrinho(novoCarrinho, 'Carrinho atualizado.')
+    try {
+      setErroApi('')
+      await enviarRequisicao(`${API_URL}/${id}`, { method: 'DELETE' })
+      setProdutos(produtosAtuais => produtosAtuais.filter(item => item.id !== id))
+      const novoCarrinho = carrinho.filter(item => item.id !== id)
+      if (novoCarrinho.length !== carrinho.length) {
+        salvarCarrinho(novoCarrinho, 'Carrinho atualizado.')
+      } else {
+        setAviso(`${produto?.name ?? 'Produto'} excluído do banco de dados.`)
+      }
+      if (produtoEmEdicao === id) cancelarEdicao()
+    } catch (error) {
+      setErroApi(error.message)
     }
-    if (produtoEmEdicao === id) cancelarEdicao()
   }
 
-  async function carregarCatalogoApi(event) {
-    event.preventDefault()
+  async function carregarCatalogoApi() {
     setCarregandoApi(true)
     setErroApi('')
-    setAviso('')
 
     try {
-      const resposta = await fetch(urlApi)
-      if (!resposta.ok) {
-        throw new Error(`A API respondeu com status ${resposta.status}.`)
-      }
-
-      const dados = await resposta.json()
-      if (!Array.isArray(dados)) {
-        throw new Error('A resposta da API precisa ser uma lista JSON de produtos.')
-      }
-
-      const catalogo = dados.map(normalizarProduto).filter(Boolean)
-      if (dados.length > 0 && catalogo.length === 0) {
-        throw new Error('Nenhum produto válido foi encontrado. Cada item precisa de nome e preço.')
-      }
-
-      salvarCatalogo(catalogo, `${catalogo.length} produtos carregados da API.`)
-      salvarCarrinho([], 'Carrinho limpo após carregar o catálogo.')
+      setProdutos(await buscarCatalogo())
     } catch (error) {
       setErroApi(error instanceof TypeError
-        ? 'Não foi possível acessar a API. Verifique a URL, a conexão e o CORS.'
+        ? 'Não foi possível acessar o PTAS. Confira se a API está em execução e se o CORS permite o PTAC.'
         : error.message)
     } finally {
       setCarregandoApi(false)
@@ -433,6 +414,9 @@ function App() {
               <div>
                 <p className="eyebrow">Nossa seleção</p>
                 <h2 id="catalog-title">Catálogo de produtos</h2>
+                <button className="secondary-button" disabled={carregandoApi} onClick={carregarCatalogoApi} type="button">
+                  {carregandoApi ? 'Atualizando...' : 'Atualizar catálogo'}
+                </button>
               </div>
               <label className="search-box">
                 <span className="visually-hidden">Buscar produtos</span>
@@ -569,7 +553,7 @@ function App() {
             <label>
               Preço (R$)
               <input
-                min="0"
+                min="0.01"
                 onChange={event => setFormulario({ ...formulario, price: event.target.value })}
                 required
                 step="0.01"
@@ -617,33 +601,8 @@ function App() {
         </ul>
       </section>
 
-      <section className="api-section" aria-labelledby="api-title">
-        <details>
-          <summary id="api-title">Carregar catálogo de uma API</summary>
-          <p>
-            A rota deve retornar uma lista JSON com nome e preço. Campos em português
-            ou inglês são aceitos (por exemplo, <code>nome</code>/<code>preco</code>).
-          </p>
-          <form className="api-form" onSubmit={carregarCatalogoApi}>
-            <label htmlFor="api-url">URL completa da listagem</label>
-            <div className="api-controls">
-              <input
-                id="api-url"
-                onChange={event => setUrlApi(event.target.value)}
-                placeholder="http://localhost:3000/produtos"
-                required
-                type="url"
-                value={urlApi}
-              />
-              <button disabled={carregandoApi} type="submit">
-                {carregandoApi ? 'Carregando...' : 'Carregar produtos'}
-              </button>
-            </div>
-          </form>
-          {erroApi && <p className="error-message" role="alert">{erroApi}</p>}
-        </details>
-      </section>
-
+      {carregandoApi && <p className="status-message" role="status">Carregando catálogo do PTAS...</p>}
+      {erroApi && <p className="error-message" role="alert">{erroApi}</p>}
       {aviso && <p className="status-message" role="status">{aviso}</p>}
       <footer className="store-footer">Tech & Cia · Sua loja de tecnologia</footer>
     </main>

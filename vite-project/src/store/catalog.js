@@ -1,0 +1,17 @@
+export const initialProducts = [
+  { name: 'Fone Bluetooth', category: 'Áudio', price: 189.9, description: 'Som nítido e confortável para acompanhar sua rotina.', image: '/images/fone-bluetooth.png' },
+  { name: 'Teclado Mecânico', category: 'Periféricos', price: 329.9, description: 'Teclas responsivas para trabalhar e jogar.', image: '/images/teclado-mecanico.png' },
+  { name: 'Mouse sem fio', category: 'Periféricos', price: 119.9, description: 'Precisão e liberdade com conexão sem fio.', image: '/images/mouse-sem-fio.png' },
+  { name: 'Monitor Full HD', category: 'Monitores', price: 899.9, description: 'Imagem nítida para estudos, trabalho e entretenimento.', image: '/images/monitor-full-hd.png' },
+  { name: 'Smartphone 128 GB', category: 'Smartphones', price: 1499.9, description: 'Desempenho ágil e tela ampla para o dia a dia.', image: '/images/smartphone-128gb.png' },
+  { name: 'Smartwatch', category: 'Wearables', price: 699.9, description: 'Acompanhe atividades, notificações e sua saúde.', image: '/images/smartwatch.png' },
+  { name: 'Notebook Ultrafino', category: 'Notebooks', price: 3499.9, description: 'Portabilidade e produtividade para estudar ou trabalhar.', image: '/images/notebook-ultrafino.png' },
+  { name: 'Câmera Web Full HD', category: 'Acessórios', price: 279.9, description: 'Chamadas e gravações com imagem clara em 1080p.', image: '/images/camera-web-1080p.png' },
+  { name: 'Impressora Multifuncional', category: 'Impressoras', price: 749.9, description: 'Imprima, copie e escaneie com praticidade.', image: '/images/impressora-multifuncional.png' },
+  { name: 'Caixa de Som Bluetooth', category: 'Áudio', price: 249.9, description: 'Som potente e portátil para todos os ambientes.', image: '/images/caixa-de-som.png' },
+  { name: 'Power Bank 10000 mAh', category: 'Energia', price: 159.9, description: 'Bateria extra para manter seus dispositivos ligados.', image: '/images/power-bank.png' },
+  { name: 'SSD 1 TB', category: 'Armazenamento', price: 499.9, description: 'Mais velocidade e espaço para seus arquivos.', image: '/images/ssd-1tb.png' },
+  { name: 'Roteador Wi-Fi Dual Band', category: 'Rede', price: 389.9, description: 'Conexão estável e cobertura ampla para sua casa.', image: '/images/roteador-wifi.png' },
+  { name: 'Hub USB-C', category: 'Acessórios', price: 219.9, description: 'Expanda as conexões do seu notebook em um único dispositivo.', image: '/images/hub-usb-c.png' },
+  { name: 'Controle Gamer', category: 'Games', price: 359.9, description: 'Conforto e precisão para suas partidas favoritas.', image: '/images/controle-gamer.png' },
+]

@@ -11,17 +11,18 @@ npm install
 npm run dev
 ```
 
-O catálogo e o carrinho são armazenados no `localStorage` do navegador. Os
-dados são locais a cada navegador e não substituem uma API ou um sistema de
-autenticação para uso em produção.
+Produtos e carrinho são persistidos no MongoDB pelo PTAS. Inicie a API antes do
+Vite. O carrinho também mantém uma cópia local e é associado a uma chave anônima
+do navegador, pois o PTAC ainda não possui login ou cadastro de usuários.
 
-## Importar produtos de uma API
+## Banco de dados
 
-Abra **Carregar catálogo de uma API**, informe a URL da rota e carregue a lista.
-A rota precisa retornar um array JSON com produtos que tenham nome e preço.
-São aceitos os nomes de campo `name`/`nome`/`title`/`titulo` e
-`price`/`preco`/`valor`. Descrição e categoria são opcionais; podem usar
-`description`/`descricao` e `category`/`categoria`.
+Na primeira abertura, o PTAC envia seu catálogo inicial ao PTAS. O PTAS cria
+somente os itens que ainda não existem, sem sobrescrever dados, e registra que
+essa sincronização já ocorreu. A loja sempre mostra a lista recebida do banco;
+cadastros e edições vão para o Mongo, e itens excluídos não voltam ao recarregar.
+O carrinho também é sincronizado e pode ser atualizado pelo botão
+**Atualizar catálogo**.
 
 Também é possível definir a URL inicial no ambiente de desenvolvimento usando
-a variável `VITE_API_URL`.
+a variável `VITE_API_URL` como endereço base de `/api/v1/products`.
