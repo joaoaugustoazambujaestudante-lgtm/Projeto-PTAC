@@ -281,6 +281,8 @@ function App() {
       price: preco,
     }
 
+    let imagemTemporaria = ''
+    let produtoSalvo = false
     try {
       setErroApi('')
       if (arquivoImagem) {
@@ -291,6 +293,7 @@ function App() {
           body: arquivo,
         })
         dadosProduto.image = enviado.image
+        imagemTemporaria = enviado.image
       }
 
       if (produtoEmEdicao !== null) {
@@ -299,6 +302,7 @@ function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(dadosProduto),
         })
+        produtoSalvo = true
         setAviso('Produto atualizado no banco de dados.')
       } else {
         await enviarRequisicao(API_URL, {
@@ -306,11 +310,17 @@ function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...dadosProduto, stock: 0 }),
         })
+        produtoSalvo = true
         setAviso('Produto cadastrado no banco de dados.')
       }
       await carregarCatalogoApi()
       cancelarEdicao()
     } catch (error) {
+      if (imagemTemporaria && !produtoSalvo) {
+        const nomeArquivo = imagemTemporaria.split('/').pop()
+        enviarRequisicao(`${API_ORIGIN}/api/v1/uploads/products/${nomeArquivo}`, { method: 'DELETE' })
+          .catch(() => {})
+      }
       setErroApi(error.message)
     }
   }
@@ -447,7 +457,13 @@ function App() {
             </div>
 
             {produtosFiltrados.length === 0 ? (
-              <p className="empty-state">Nenhum produto encontrado para essa busca.</p>
+              <p className="empty-state">
+                {carregandoApi
+                  ? 'Conectando ao banco de produtos...'
+                  : erroApi
+                    ? 'Catálogo indisponível. Verifique a conexão com o banco.'
+                    : 'Nenhum produto encontrado para essa busca.'}
+              </p>
             ) : (
               <ul className="product-grid">
                 {produtosFiltrados.map((produto, indice) => (

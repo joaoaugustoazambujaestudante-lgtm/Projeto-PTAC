@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const express = require('express');
 const multer = require('multer');
-const { productImagesDirectory } = require('../../uploads');
+const { productImagesDirectory, removeProductImage } = require('../../uploads');
 
 const extensions = new Map([
   ['image/jpeg', '.jpg'],
@@ -45,6 +45,21 @@ router.post('/products', (req, res, next) => {
     }
     res.status(201).json({ image: `/uploads/products/${req.file.filename}` });
   });
+});
+
+router.delete('/products/:filename', async (req, res, next) => {
+  if (!/^[\da-f-]{36}\.(jpg|png|webp)$/.test(req.params.filename)) {
+    const error = new Error('Nome de arquivo inválido.');
+    error.status = 400;
+    return next(error);
+  }
+
+  try {
+    await removeProductImage(`/uploads/products/${req.params.filename}`);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
 });
 
 module.exports = router;

@@ -1,11 +1,15 @@
 function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
 
-  const status = Number.isInteger(error.status) ? error.status : 500;
+  const bancoIndisponivel = ['P1001', 'P1002', 'P1017'].includes(error.code)
+    || (error.code === 'P2010' && /server selection|fatal alert|replicasetnoprimary/i.test(error.meta?.message || ''));
+  const status = bancoIndisponivel ? 503 : Number.isInteger(error.status) ? error.status : 500;
   const body = erroFormat(
     status,
-    status >= 500 ? 'Erro interno' : error.titulo || tituloPorStatus(status),
-    status >= 500 ? 'Ocorreu um erro inesperado.' : error.message || 'Ocorreu um erro na requisição.'
+    bancoIndisponivel ? 'Banco MongoDB indisponível' : status >= 500 ? 'Erro interno' : error.titulo || tituloPorStatus(status),
+    bancoIndisponivel
+      ? 'A conexão com o MongoDB falhou. Confira o estado do cluster, a allowlist de IP e a URI do banco.'
+      : status >= 500 ? 'Ocorreu um erro inesperado.' : error.message || 'Ocorreu um erro na requisição.'
   );
   if (status >= 500) console.error(error);
   res.status(status).json(body);
