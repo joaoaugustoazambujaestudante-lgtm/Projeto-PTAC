@@ -196,8 +196,6 @@ function App() {
   })
   const [busca, setBusca] = useState('')
   const [produtoSelecionado, setProdutoSelecionado] = useState(null)
-  const [mostrarCadastro, setMostrarCadastro] = useState(false)
-  const [avisoCadastro, setAvisoCadastro] = useState('')
   const [urlApi, setUrlApi] = useState(import.meta.env.VITE_API_URL ?? '')
   const [carregandoApi, setCarregandoApi] = useState(false)
   const [erroApi, setErroApi] = useState('')
@@ -353,19 +351,6 @@ function App() {
     }
   }
 
-  function validarCadastroCliente(event) {
-    event.preventDefault()
-    const dados = new FormData(event.currentTarget)
-    if (dados.get('senha') !== dados.get('confirmar-senha')) {
-      setAvisoCadastro('As senhas informadas não coincidem.')
-      return
-    }
-
-    setAvisoCadastro(
-      'Dados validados no navegador. Nenhum dado foi enviado ou salvo; conecte o formulário à API para concluir o cadastro.',
-    )
-  }
-
   return (
     <main className="store">
       <header className="store-header">
@@ -374,82 +359,13 @@ function App() {
           <span>tech<span className="brand-highlight">&</span>cia</span>
         </a>
         <nav className="header-actions" aria-label="Navegação principal">
-          <button
-            className="register-link"
-            onClick={() => {
-              setMostrarCadastro(true)
-              setProdutoSelecionado(null)
-              setAvisoCadastro('')
-            }}
-            type="button"
-          >
-            Cadastre-se
-          </button>
           <a className="cart-link" href="#carrinho">
             Carrinho <span className="cart-count">{quantidadeNoCarrinho}</span>
           </a>
         </nav>
       </header>
 
-      {mostrarCadastro ? (
-        <section className="customer-registration" aria-labelledby="registration-title">
-          <button
-            className="back-to-catalog registration-back"
-            onClick={() => setMostrarCadastro(false)}
-            type="button"
-          >
-            ← Voltar à loja
-          </button>
-          <div className="registration-card">
-            <p className="eyebrow">Tech & Cia</p>
-            <h1 id="registration-title">Crie sua conta</h1>
-            <p className="registration-intro">
-              Preencha seus dados para se cadastrar como cliente.
-            </p>
-            <form className="registration-form" onSubmit={validarCadastroCliente}>
-              <label>
-                Nome completo
-                <input autoComplete="name" minLength="3" name="nome" required />
-              </label>
-              <label>
-                E-mail
-                <input autoComplete="email" name="email" required type="email" />
-              </label>
-              <label>
-                Telefone
-                <input autoComplete="tel" name="telefone" required type="tel" />
-              </label>
-              <label>
-                Senha
-                <input
-                  autoComplete="new-password"
-                  minLength="8"
-                  name="senha"
-                  required
-                  type="password"
-                />
-              </label>
-              <label>
-                Confirmar senha
-                <input
-                  autoComplete="new-password"
-                  minLength="8"
-                  name="confirmar-senha"
-                  required
-                  type="password"
-                />
-              </label>
-              <button className="purchase-button" type="submit">Validar cadastro</button>
-            </form>
-            {avisoCadastro && (
-              <p className="registration-notice" role="status">{avisoCadastro}</p>
-            )}
-            <p className="registration-disclaimer">
-              Este formulário ainda não cria uma conta: os dados não são enviados nem armazenados.
-            </p>
-          </div>
-        </section>
-      ) : produtoDetalhe ? (
+      {produtoDetalhe ? (
         <section className="product-detail" aria-labelledby="product-detail-title">
           <nav className="breadcrumbs" aria-label="Navegação estrutural">
             <button onClick={() => setProdutoSelecionado(null)} type="button">Início</button>
