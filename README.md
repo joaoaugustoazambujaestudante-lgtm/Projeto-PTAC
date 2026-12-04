@@ -1,25 +1,29 @@
-Loja Virtual de Eletrônicos
+# PTAC | Loja Virtual de Eletrônicos
 
-Dupla: João Augusto e Horlian Gabriel
+O repositório reúne a loja React/Vite (`vite-project/`) e a API Express/Prisma (`api/`). O PTAC envia o catálogo inicial ao PTAS uma vez; os produtos exibidos e atualizados pela loja vêm do MongoDB.
 
-// Tema do projeto: Loja virtual de eletrônicos: aplicação web para consulta, busca e compra de produtos eletrônicos, com área do cliente (conta e carrinho) e área administrativa (cadastro, edição e exclusão de produtos).
+## Configuração
 
-Problema que o projeto resolve: Comprar eletrônicos pela internet ainda é confuso quando o catálogo é desorganizado, a busca é fraca e o carrinho não permite revisar ou remover itens com facilidade. Do lado da loja, atualizar preços, descrições e estoque sem uma área de gestão também atrasa o atendimento.
+Requer Node.js 20.19+ ou 22.12+ e uma connection string MongoDB Atlas.
 
-Esta aplicação concentra, em um só lugar:
+```powershell
+Copy-Item api/.env.example api/.env
+```
 
-o cadastro do cliente;
+Preencha `DATABASE_URL` em `api/.env`, depois rode na raiz:
 
-a busca de produtos;
+```sh
+npm install
+npm run prisma:generate
+npm run prisma:push
+npm run data:migrate
+npm run dev
+```
 
-a montagem e a revisão do carrinho;
+`npm run dev` inicia a API em `http://localhost:3000` e o PTAC em `http://localhost:5173`. O importador lê apenas o backup local `api/mongo-migration.json`, se ele existir; esse arquivo não é enviado ao Git.
 
-a inclusão, a edição e a exclusão de produtos pelo administrador.
+## Comandos
 
-O objetivo é tornar a compra mais simples para o cliente e a manutenção do catálogo mais direta para a loja.
+`npm run dev:api` e `npm run dev:web` iniciam cada parte separadamente. `npm run build` e `npm run lint` verificam o frontend. `npm run prisma:push`, `npm run prisma:generate` e `npm run data:migrate` executam as tarefas do banco/API.
 
-Funcionalidades principais: Criar uma conta de usuário, Pesquisar produtos pela barra de busca Adicionar produtos ao carrinho, Remover produtos do carrinho, Cadastrar novos produtos, Editar produtos já cadastrados, Excluir produtos do catálogo
-
-Requisitos funcionais:Criar conta, Barra de pesquisa, Listar produtos, Adicionar ao carrinho, Visualizar carrinho, Remover do carrinho, Cadastrar produto, Editar produto, Excluir produto.
-
-Requisitos não funcionais:Usabilidade, Desempenho, Segurança, Confiabilidade, Integridade dos dados, Manutenibilidade.
+Produtos e carrinhos usam MongoDB pelo Prisma. A exclusão de produtos é permanente; produtos apagados não voltam no bootstrap inicial. O carrinho anônimo é associado a uma chave local do navegador.

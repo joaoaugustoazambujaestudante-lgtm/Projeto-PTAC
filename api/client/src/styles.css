@@ -1,0 +1,158 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172033;
+  background: #f3f5f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.page {
+  width: min(100% - 2rem, 760px);
+  margin: 3rem auto;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header h1,
+.panel h2,
+.page-header p {
+  margin-top: 0;
+}
+
+.eyebrow {
+  margin-bottom: 0.4rem;
+  color: #4758a8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-header > p:last-child {
+  color: #596579;
+}
+
+.panel {
+  margin-top: 1rem;
+  padding: 1.5rem;
+  border: 1px solid #e0e5ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgb(23 32 51 / 5%);
+}
+
+.panel h2 {
+  font-size: 1.15rem;
+}
+
+form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #cbd3df;
+  border-radius: 7px;
+}
+
+button {
+  width: fit-content;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #3448a5;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-heading h2 {
+  margin-bottom: 0;
+}
+
+.secondary-button {
+  color: #3448a5;
+  background: #edf0fc;
+}
+
+.user-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.user-list li:last-child {
+  border-bottom: 0;
+}
+
+.user-email {
+  color: #596579;
+}
+
+.message {
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.error {
+  color: #a32135;
+}
+
+.success {
+  color: #176d43;
+}
+
+@media (max-width: 520px) {
+  .page {
+    margin-top: 1.5rem;
+  }
+
+  .user-list li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

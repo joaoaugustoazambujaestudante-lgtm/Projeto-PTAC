@@ -1,0 +1,28 @@
+{
+  "name": "projeto-ptac",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "api",
+    "vite-project"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,PTAC \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --workspace=projeto-ptas-api",
+    "dev:web": "npm run dev --workspace=vite-project",
+    "build": "npm run build --workspace=vite-project",
+    "lint": "npm run lint --workspace=vite-project",
+    "prisma:generate": "npm run prisma:generate --workspace=projeto-ptas-api",
+    "prisma:push": "npm run prisma:push --workspace=projeto-ptas-api",
+    "data:migrate": "npm run data:migrate --workspace=projeto-ptas-api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.6"
+    }
+  }
+}
