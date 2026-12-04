@@ -30,13 +30,13 @@ npm install
 npm run dev
 ```
 
-Copie `client/.env.example` para `client/.env` se a API não estiver em `http://localhost:3000`. O cliente apresenta estados de carregamento, erro e sucesso e atualiza a lista sem recarregar a página.
+O cliente usa `http://localhost:3000` por padrão. O cliente apresenta estados de carregamento, erro e sucesso e atualiza a lista sem recarregar a página.
 
 ### Persistência de usuários
 
-Configure `DATABASE_URL` com a connection string do cluster MongoDB. O schema `schema.prisma` declara as collections `User`, `Product` e `Cart`.
+Configure `DATABASE_URL` no arquivo local `api/.env` com a connection string do cluster MongoDB. O schema `schema.prisma` declara as collections `User`, `Product`, `Cart` e `CatalogSync`.
 
-Configure `api/.env` usando `api/.env.example`. `npm run data:migrate` importa o backup local opcional `api/mongo-migration.json`, se existir.
+`api/.env` é o único arquivo de ambiente; não o envie ao Git. `npm run data:migrate` importa o backup local opcional `api/mongo-migration.json`, se existir.
 
 URL-encode caracteres especiais na senha da connection string. `prisma:push` aplica o schema e `data:migrate` importa o histórico exportado sem sobrescrever dados existentes. A versão Prisma 6.19.3 está fixada porque o suporte MongoDB não está disponível na linha Prisma 7.
 

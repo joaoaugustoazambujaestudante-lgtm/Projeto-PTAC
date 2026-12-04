@@ -7,10 +7,10 @@ O repositório reúne a loja React/Vite (`vite-project/`) e a API Express/Prisma
 Requer Node.js 20.19+ ou 22.12+ e uma connection string MongoDB Atlas.
 
 ```powershell
-Copy-Item api/.env.example api/.env
+notepad api/.env
 ```
 
-Preencha `DATABASE_URL` em `api/.env`, depois rode na raiz:
+No arquivo `api/.env`, configure `PORT=3000`, `FRONTEND_ORIGIN=http://localhost:5173` e sua `DATABASE_URL` do MongoDB. O arquivo não é versionado. Depois rode na raiz:
 
 ```sh
 npm install
