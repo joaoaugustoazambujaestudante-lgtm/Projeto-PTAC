@@ -1,6 +1,7 @@
 const productsService = require('../products.service');
 const { parseId } = require('./product-helpers');
 const { toProductDTO } = require('../dtos/product.dto');
+const { removeProductImage } = require('../uploads');
 
 function createProductsController(envelope = false) {
   const respond = (res, status, value) => res.status(status).json(
@@ -34,7 +35,12 @@ function createProductsController(envelope = false) {
       respond(res, 200, dto);
     }),
     remove: route(async (req, res) => {
-      await productsService.remove(parseId(req.params.id));
+      const product = await productsService.remove(parseId(req.params.id));
+      try {
+        await removeProductImage(product.image);
+      } catch (error) {
+        console.error('Falha ao remover imagem do produto:', error);
+      }
       res.status(204).end();
     }),
   };

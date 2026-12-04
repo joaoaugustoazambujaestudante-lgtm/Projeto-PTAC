@@ -7,6 +7,7 @@ const CART_ID_KEY = 'ptac-store-cart-id'
 const CART_SYNC_KEY = 'ptac-store-cart-synced'
 const CATALOGO_ANTIGO_KEY = 'ptac-store-products'
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1/products'
+const API_ORIGIN = new URL(API_URL).origin
 
 const formularioVazio = {
   name: '',
@@ -56,13 +57,15 @@ function normalizarProduto(item) {
     return null
   }
 
+  const image = String(item.image ?? item.imagem ?? '')
+
   return {
     id: String(item.id ?? item._id),
     name: nome.trim(),
     description: String(item.description ?? item.descricao ?? ''),
     category: String(item.category ?? item.categoria ?? 'Eletrônicos'),
     price: preco,
-    image: String(item.image ?? item.imagem ?? ''),
+    image: image.startsWith('/uploads/') ? new URL(image, API_ORIGIN).toString() : image,
   }
 }
 
@@ -168,6 +171,7 @@ function App() {
   const [aviso, setAviso] = useState('')
   const [produtoEmEdicao, setProdutoEmEdicao] = useState(null)
   const [formulario, setFormulario] = useState(formularioVazio)
+  const [arquivoImagem, setArquivoImagem] = useState(null)
 
   async function salvarCarrinho(novoCarrinho, mensagem) {
     setCarrinho(novoCarrinho)
@@ -246,6 +250,7 @@ function App() {
 
   function iniciarEdicao(produto) {
     setProdutoEmEdicao(produto.id)
+    setArquivoImagem(null)
     setFormulario({
       name: produto.name,
       description: produto.description,
@@ -257,6 +262,7 @@ function App() {
   function cancelarEdicao() {
     setProdutoEmEdicao(null)
     setFormulario(formularioVazio)
+    setArquivoImagem(null)
   }
 
   async function salvarProduto(event) {
@@ -277,6 +283,16 @@ function App() {
 
     try {
       setErroApi('')
+      if (arquivoImagem) {
+        const arquivo = new FormData()
+        arquivo.append('image', arquivoImagem)
+        const enviado = await enviarRequisicao(`${API_ORIGIN}/api/v1/uploads/products`, {
+          method: 'POST',
+          body: arquivo,
+        })
+        dadosProduto.image = enviado.image
+      }
+
       if (produtoEmEdicao !== null) {
         await enviarRequisicao(`${API_URL}/${produtoEmEdicao}`, {
           method: 'PATCH',
@@ -566,6 +582,14 @@ function App() {
               <input
                 onChange={event => setFormulario({ ...formulario, description: event.target.value })}
                 value={formulario.description}
+              />
+            </label>
+            <label className="file-field">
+              Imagem do produto
+              <input
+                accept="image/jpeg,image/png,image/webp"
+                onChange={event => setArquivoImagem(event.target.files?.[0] ?? null)}
+                type="file"
               />
             </label>
           </div>

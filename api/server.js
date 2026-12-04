@@ -10,6 +10,8 @@ const productsRoutesV2 = require('./services/routes/v2/products.routes');
 const usersRoutesV1 = require('./services/routes/v1/users.routes');
 const usersRoutesV2 = require('./services/routes/v2/users.routes');
 const cartsRoutesV1 = require('./services/routes/v1/carts.routes');
+const uploadsRoutesV1 = require('./services/routes/v1/uploads.routes');
+const { uploadsDirectory } = require('./services/uploads');
 const { prisma } = require('./prisma-client');
 const requestLogger = require('./services/middleware/request-logger');
 const errorHandler = require('./services/middleware/error-handler');
@@ -22,6 +24,7 @@ app.use(cors({
   origin: (origin, callback) => callback(null, !origin || origin === frontendOrigin),
 }));
 app.use(express.json());
+app.use('/uploads', express.static(uploadsDirectory));
 app.use(requestLogger);
 app.get('/api/v1', (req, res) => res.send('Hello, world!'));
 app.get('/api/v1/json', (req, res) => {
@@ -49,6 +52,7 @@ app.use('/api/v1/users', usersRoutesV1);
 app.use('/api/v2/products', productsRoutesV2);
 app.use('/api/v2/users', usersRoutesV2);
 app.use('/api/v1/cart', cartsRoutesV1);
+app.use('/api/v1/uploads', uploadsRoutesV1);
 if (process.env.NODE_ENV !== 'production') {
   app.get('/api/v1/provocar-erro', (req, res, next) => {
     try {

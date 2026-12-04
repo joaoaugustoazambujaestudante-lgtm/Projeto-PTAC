@@ -4,6 +4,8 @@ API REST para administrar o catálogo da loja virtual do Projeto PTAC. Produtos,
 
 O carrinho anônimo do PTAC é persistido na collection `Cart` pela rota `GET`/`PUT /api/v1/cart/:cartKey`. Produtos incluem o caminho da imagem. IDs numéricos antigos são mantidos em `legacyId` para compatibilidade da API. `POST /api/v1/products/bootstrap` recebe o catálogo inicial do PTAC uma vez, cria apenas itens ausentes e devolve a lista do Mongo; `DELETE /api/v1/products/:id` remove o produto permanentemente.
 
+Imagens podem ser enviadas por `POST /api/v1/uploads/products` no campo multipart `image` (JPEG, PNG ou WebP, máximo 5 MB). A rota retorna o caminho servido por `/uploads`; o arquivo é removido junto com o produto.
+
 ## Executar
 
 Requer Node.js 20.19+ ou 22.12+.

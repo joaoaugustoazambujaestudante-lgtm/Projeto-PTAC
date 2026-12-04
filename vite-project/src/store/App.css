@@ -608,6 +608,15 @@ summary:focus-visible {
   grid-column: span 2;
 }
 
+.file-field {
+  grid-column: span 2;
+}
+
+.file-field input {
+  height: auto;
+  padding: 8px;
+}
+
 .form-actions {
   display: flex;
   gap: 9px;

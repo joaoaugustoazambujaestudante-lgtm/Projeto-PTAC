@@ -27,3 +27,5 @@ npm run dev
 `npm run dev:api` e `npm run dev:web` iniciam cada parte separadamente. `npm run build` e `npm run lint` verificam o frontend. `npm run prisma:push`, `npm run prisma:generate` e `npm run data:migrate` executam as tarefas do banco/API.
 
 Produtos e carrinhos usam MongoDB pelo Prisma. A exclusão de produtos é permanente; produtos apagados não voltam no bootstrap inicial. O carrinho anônimo é associado a uma chave local do navegador.
+
+Imagens são enviadas do formulário do PTAC para `POST /api/v1/uploads/products` como multipart (`image`). A API aceita JPEG, PNG ou WebP de até 5 MB e serve os arquivos em `/uploads`; ao excluir o produto, a imagem enviada também é removida.

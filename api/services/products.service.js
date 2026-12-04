@@ -143,7 +143,7 @@ async function updatePartial(id, changes) {
 async function remove(id) {
   const product = await productsModel.findById(id);
   if (!product) throw createError(404, 'Produto não encontrado.', 'Produto não encontrado');
-  await productsModel.remove(id);
+  return productsModel.remove(id);
 }
 
 module.exports = { list, getById, create, bootstrap, update, updatePartial, remove };
