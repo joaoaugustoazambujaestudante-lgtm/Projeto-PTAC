@@ -29,3 +29,5 @@ npm run dev
 Produtos e carrinhos usam MongoDB pelo Prisma. A exclusão de produtos é permanente; produtos apagados não voltam no bootstrap inicial. O carrinho anônimo é associado a uma chave local do navegador.
 
 Imagens são enviadas do formulário do PTAC para `POST /api/v1/uploads/products` como multipart (`image`). A API aceita JPEG, PNG ou WebP de até 5 MB e serve os arquivos em `/uploads`; ao excluir o produto, a imagem enviada também é removida.
+
+<!-- . -->
